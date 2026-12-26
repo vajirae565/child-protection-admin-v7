@@ -1,0 +1,97 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "fg_v7": {
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "config": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('fg_v7/admins/' + auth.uid).val() === true"
+      },
+      "pairCodes": {
+        ".read": "auth != null && root.child('fg_v7/admins/' + auth.uid).val() === true",
+        "$code": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && newData.child('parentId').val() === auth.uid) || (data.exists() && data.child('parentId').val() === auth.uid))"
+        }
+      },
+      "parentMeta": {
+        ".read": "auth != null && root.child('fg_v7/admins/' + auth.uid).val() === true",
+        "$parentId": {
+          ".read": "auth != null && (auth.uid === $parentId || root.child('fg_v7/admins/' + auth.uid).val() === true || root.child('fg_v7/linkedChildren/' + auth.uid + '/parentId').val() === $parentId)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && auth.uid === $parentId && newData.child('status').val() === 'PENDING' && newData.child('expiresAt').val() === 0))",
+          "familyCode": {
+            ".write": "auth != null && auth.uid === $parentId"
+          }
+        }
+      },
+      "linkedChildren": {
+        "$childUid": {
+          ".read": "auth != null && (auth.uid === $childUid || root.child('fg_v7/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && auth.uid === $childUid && root.child('fg_v7/childMeta/' + newData.child('childId').val() + '/parentId').val() === newData.child('parentId').val()))"
+        }
+      },
+      "childMeta": {
+        ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (query.orderByChild === 'parentId' && query.equalTo === auth.uid))",
+        ".indexOn": ["parentId"],
+        "$childId": {
+          ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || data.child('parentId').val() === auth.uid || data.child('authUid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && newData.child('authUid').val() === auth.uid && root.child('fg_v7/pairCodes/' + newData.child('familyCode').val() + '/parentId').val() === newData.child('parentId').val() && root.child('fg_v7/pairCodes/' + newData.child('familyCode').val() + '/active').val() === true) || (data.exists() && data.child('authUid').val() === auth.uid && newData.child('parentId').val() === data.child('parentId').val() && newData.child('status').val() === data.child('status').val()))"
+        }
+      },
+      "live": {
+        "$childId": {
+          ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid)",
+          ".write": "auth != null && root.child('fg_v7/childMeta/' + $childId + '/authUid').val() === auth.uid && root.child('fg_v7/parentMeta/' + root.child('fg_v7/childMeta/' + $childId + '/parentId').val() + '/status').val() === 'ACTIVE' && root.child('fg_v7/parentMeta/' + root.child('fg_v7/childMeta/' + $childId + '/parentId').val() + '/expiresAt').val() > now && root.child('fg_v7/childMeta/' + $childId + '/status').val() === 'ACTIVE'"
+        }
+      },
+      "parentLive": {
+        "$parentId": {
+          ".read": "auth != null && (auth.uid === $parentId || root.child('fg_v7/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid === $parentId"
+        }
+      },
+      "safeZones": {
+        "$childId": {
+          ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid || root.child('fg_v7/childMeta/' + $childId + '/authUid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid && root.child('fg_v7/parentMeta/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('fg_v7/parentMeta/' + auth.uid + '/expiresAt').val() > now))"
+        }
+      },
+      "commands": {
+        "$childId": {
+          ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid || root.child('fg_v7/childMeta/' + $childId + '/authUid').val() === auth.uid)",
+          ".write": "auth != null && ((root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid && root.child('fg_v7/parentMeta/' + auth.uid + '/status').val() === 'ACTIVE' && root.child('fg_v7/parentMeta/' + auth.uid + '/expiresAt').val() > now) || root.child('fg_v7/childMeta/' + $childId + '/authUid').val() === auth.uid || root.child('fg_v7/admins/' + auth.uid).val() === true)"
+        }
+      },
+      "syncQueue": {
+        "$childId": {
+          ".read": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (root.child('fg_v7/childMeta/' + $childId + '/authUid').val() === auth.uid && root.child('fg_v7/parentMeta/' + root.child('fg_v7/childMeta/' + $childId + '/parentId').val() + '/status').val() === 'ACTIVE' && root.child('fg_v7/parentMeta/' + root.child('fg_v7/childMeta/' + $childId + '/parentId').val() + '/expiresAt').val() > now && root.child('fg_v7/childMeta/' + $childId + '/status').val() === 'ACTIVE') || (!newData.exists() && root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid))",
+          "$bucket": {
+            ".write": "auth != null && !newData.exists() && root.child('fg_v7/childMeta/' + $childId + '/parentId').val() === auth.uid"
+          }
+        }
+      },
+      "alerts": {
+        "$parentId": {
+          ".read": "auth != null && (auth.uid === $parentId || root.child('fg_v7/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || auth.uid === $parentId || (root.child('fg_v7/linkedChildren/' + auth.uid + '/parentId').val() === $parentId && root.child('fg_v7/parentMeta/' + $parentId + '/status').val() === 'ACTIVE' && root.child('fg_v7/parentMeta/' + $parentId + '/expiresAt').val() > now))",
+          "$alertId": {
+            ".write": "auth != null && !newData.exists() && auth.uid === $parentId"
+          }
+        }
+      },
+      "adminChat": {
+        "$parentId": {
+          ".read": "auth != null && (auth.uid === $parentId || root.child('fg_v7/admins/' + auth.uid).val() === true)",
+          ".write": "auth != null && (auth.uid === $parentId || root.child('fg_v7/admins/' + auth.uid).val() === true)"
+        }
+      }
+    }
+  }
+}
