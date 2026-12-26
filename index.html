@@ -10,11 +10,18 @@
   <!-- LOGIN VIEW -->
   <div id="login-view" class="login-backdrop">
     <div class="login-card glass">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <div class="lang-bar">
+          <button type="button" class="lang-chip" data-lang="si">සිං</button>
+          <button type="button" class="lang-chip" data-lang="ta">த</button>
+          <button type="button" class="lang-chip" data-lang="en">EN</button>
+        </div>
+      </div>
       <div class="brand-badge">
         <span class="shield-icon">🛡️</span>
       </div>
       <h1>Child Protection <span class="ver-pill">v7.2</span></h1>
-      <p class="subtitle">Admin Pro Control Center • ඇඩ්මින් පාලන පුවරුව</p>
+      <p class="subtitle" data-i18n="subtitle">Admin Pro Control Center • ඇඩ්මින් පාලන පුවරුව</p>
 
       <div id="login-error" class="alert-box error hidden"></div>
 
@@ -35,12 +42,12 @@
           <label for="login-password">Admin Password</label>
           <input id="login-password" type="password" placeholder="••••••••" required />
         </div>
-        <button id="login-btn" type="submit" class="btn3d primary full">
+        <button id="login-btn" type="submit" class="btn3d primary full" data-i18n="sign_in">
           🔐 Sign In to Admin Panel
         </button>
       </form>
       <div class="login-footer">
-        <button id="forgot-pw-btn" type="button" class="link-btn">Forgot password?</button>
+        <button id="forgot-pw-btn" type="button" class="link-btn" data-i18n="forgot_pw">Forgot password?</button>
         <span class="dot">•</span>
         <span class="tiny-note">Strict Firebase Auth + /fg_v7/admins Gate</span>
       </div>
@@ -61,24 +68,24 @@
 
       <nav class="nav-list">
         <button class="nav-item active" data-tab="parents">
-          <span>👨‍👩‍👧</span> Parents & Approvals
+          <span>👨‍👩‍👧</span> <span data-i18n="nav_parents">Parents & Approvals</span>
           <span id="nav-pending-badge" class="badge orange hidden">0</span>
         </button>
         <button class="nav-item" data-tab="requests">
-          <span>🗑️</span> Removal Requests
+          <span>🗑️</span> <span data-i18n="nav_requests">Removal Requests</span>
           <span id="nav-requests-badge" class="badge red hidden">0</span>
         </button>
         <button class="nav-item" data-tab="config">
-          <span>💳</span> Bank & Notices
+          <span>💳</span> <span data-i18n="nav_config">Bank & Notices</span>
         </button>
         <button class="nav-item" data-tab="security">
-          <span>🔐</span> Admin Security & Tools
+          <span>🔐</span> <span data-i18n="nav_security">Admin Security & Tools</span>
         </button>
       </nav>
 
       <div class="quota-card">
         <div class="quota-head">
-          <span>⚡ Session Quota</span>
+          <span data-i18n="session_quota">⚡ Session Quota</span>
           <span id="quota-text">0 KB</span>
         </div>
         <div class="quota-track">
@@ -89,7 +96,7 @@
 
       <div class="sidebar-footer">
         <div id="admin-email-label" class="tiny-note truncate">admin</div>
-        <button id="logout-btn" class="btn3d danger sm full">Sign Out</button>
+        <button id="logout-btn" class="btn3d danger sm full" data-i18n="sign_out">Sign Out</button>
       </div>
     </aside>
 
@@ -102,11 +109,16 @@
           <div class="tiny-note" id="sync-status">Ready • Shallow query engine</div>
         </div>
         <div class="topbar-right">
+          <div class="lang-bar">
+            <button type="button" class="lang-chip" data-lang="si">සිං</button>
+            <button type="button" class="lang-chip" data-lang="ta">த</button>
+            <button type="button" class="lang-chip" data-lang="en">EN</button>
+          </div>
           <div class="clock-pill">
             <span id="live-clock">--:--:--</span>
             <small id="live-date">Asia/Colombo</small>
           </div>
-          <button id="global-refresh-btn" class="btn3d cyan sm">↻ Refresh</button>
+          <button id="global-refresh-btn" class="btn3d cyan sm" data-i18n="refresh">↻ Refresh</button>
         </div>
       </header>
 
@@ -117,19 +129,19 @@
         <!-- KPI Cards -->
         <div class="kpi-grid">
           <div class="kpi-card blue">
-            <span>Total Parents</span>
+            <span data-i18n="kpi_total">Total Parents</span>
             <strong id="kpi-total">0</strong>
           </div>
           <div class="kpi-card orange">
-            <span>Pending Approval</span>
+            <span data-i18n="kpi_pending">Pending Approval</span>
             <strong id="kpi-pending">0</strong>
           </div>
           <div class="kpi-card green">
-            <span>Active</span>
+            <span data-i18n="kpi_active">Active</span>
             <strong id="kpi-active">0</strong>
           </div>
           <div class="kpi-card red">
-            <span>Expired / Paused</span>
+            <span data-i18n="kpi_inactive">Expired / Paused</span>
             <strong id="kpi-inactive">0</strong>
           </div>
         </div>
@@ -137,15 +149,15 @@
         <!-- Toolbar -->
         <div class="toolbar glass">
           <div class="filter-pills">
-            <button class="pill active" data-filter="ALL">All</button>
-            <button class="pill" data-filter="PENDING">Pending</button>
-            <button class="pill" data-filter="ACTIVE">Active</button>
-            <button class="pill" data-filter="EXPIRED">Expired</button>
-            <button class="pill" data-filter="PAUSED">Paused/Blocked</button>
+            <button class="pill active" data-filter="ALL" data-i18n="filter_all">All</button>
+            <button class="pill" data-filter="PENDING" data-i18n="filter_pending">Pending</button>
+            <button class="pill" data-filter="ACTIVE" data-i18n="filter_active">Active</button>
+            <button class="pill" data-filter="EXPIRED" data-i18n="filter_expired">Expired</button>
+            <button class="pill" data-filter="PAUSED" data-i18n="filter_paused">Paused/Blocked</button>
           </div>
           <div class="toolbar-actions">
             <input id="search-input" type="search" placeholder="Search name, phone, code, UID..." />
-            <button id="open-add-parent-btn" class="btn3d green sm">＋ Add Parent</button>
+            <button id="open-add-parent-btn" class="btn3d green sm" data-i18n="add_parent">＋ Add Parent</button>
             <button id="export-csv-btn" class="btn3d slate sm">⬇ CSV</button>
           </div>
         </div>
@@ -165,8 +177,8 @@
           <div class="detail-pane glass" id="detail-pane">
             <div class="empty-state large">
               <div class="big-emoji">👈</div>
-              <strong>Select a Parent Account</strong>
-              <p>Approve, set expiry & child limits, toggle Feature Kill-Switches, inspect devices, or chat directly.</p>
+              <strong data-i18n="select_parent_title">Select a Parent Account</strong>
+              <p data-i18n="select_parent_desc">Approve, set expiry & child limits, toggle Feature Kill-Switches, inspect devices, or chat directly.</p>
             </div>
           </div>
         </div>
@@ -177,10 +189,10 @@
         <div class="section-card glass">
           <div class="pane-head">
             <div>
-              <h3>🗑️ Child Removal Requests Inbox</h3>
+              <h3 data-i18n="nav_requests">🗑️ Child Removal Requests Inbox</h3>
               <p class="tiny-note">Scans loaded parents' chat threads for REMOVE_CHILD_REQUEST messages on demand.</p>
             </div>
-            <button id="scan-requests-btn" class="btn3d cyan sm">Scan Now</button>
+            <button id="scan-requests-btn" class="btn3d cyan sm" data-i18n="scan_now">Scan Now</button>
           </div>
           <div id="requests-list" class="requests-list">
             <div class="empty-state">Click "Scan Now" to check removal requests (saves bandwidth!).</div>
@@ -192,11 +204,11 @@
       <section id="tab-config" class="tab-panel">
         <div class="two-col">
           <div class="section-card glass">
-            <h3>💳 Bank Details & Global Notice</h3>
+            <h3 data-i18n="bank_heading">💳 Bank Details & Global Notice</h3>
             <p class="tiny-note">Saved to <code>/fg_v7/config</code> — updates live in Parent App (both Dashboard & Expired/Pending Lock Screen).</p>
             <form id="config-form">
               <div class="field">
-                <label for="cfg-notice">📢 Global Notice Banner (Sinhala / English)</label>
+                <label for="cfg-notice">📢 Global Notice Banner (Sinhala / Tamil / English)</label>
                 <textarea id="cfg-notice" rows="3" placeholder="උදා: නව ගෙවීම් විස්තර යාවත්කාලීන කර ඇත."></textarea>
               </div>
               <div class="field">
@@ -221,12 +233,12 @@
                 <label for="cfg-pricing">💰 Package Pricing Note (Optional)</label>
                 <textarea id="cfg-pricing" rows="2" placeholder="1 Month: Rs. ... | 3 Months: Rs. ..."></textarea>
               </div>
-              <button type="submit" class="btn3d green full">💾 Save & Push Live to Apps</button>
+              <button type="submit" class="btn3d green full" data-i18n="save_config">💾 Save & Push Live to Apps</button>
             </form>
           </div>
 
           <div class="section-card glass">
-            <h3>📱 Live Parent App Preview</h3>
+            <h3 data-i18n="preview_heading">📱 Live Parent App Preview</h3>
             <p class="tiny-note">Exactly how Pending / Expired parents see your notice & bank info.</p>
             <div class="phone-preview">
               <div class="phone-notice">📢 <span id="prev-notice">No global notice set.</span></div>
@@ -246,13 +258,13 @@
       <section id="tab-security" class="tab-panel">
         <div class="two-col">
           <div class="section-card glass">
-            <h3>🔐 Change Admin Password</h3>
+            <h3 data-i18n="change_pw_heading">🔐 Change Admin Password</h3>
             <form id="change-pw-form">
               <div class="field">
                 <label for="new-admin-pw">New Password (min 8 chars)</label>
                 <input id="new-admin-pw" type="password" minlength="8" required placeholder="Strong new password" />
               </div>
-              <button type="submit" class="btn3d primary">Update Password</button>
+              <button type="submit" class="btn3d primary" data-i18n="update_pw">Update Password</button>
             </form>
           </div>
 
@@ -312,6 +324,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
