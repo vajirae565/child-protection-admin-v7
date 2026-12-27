@@ -90,7 +90,7 @@ function timeAgo(ts) {
 
 function effectiveStatus(p) {
   if (!p) return "PENDING";
-  if (p.status === "ACTIVE" && Number(p.expiresAt || 0) > 0 && Date.now() > Number(p.expiresAt)) {
+  if (p.status === "ACTIVE" && Date.now() >= Number(p.expiresAt || 0)) {
     return "EXPIRED";
   }
   return p.status || "PENDING";
@@ -646,6 +646,12 @@ async function saveChildLimit(pid) {
 }
 
 async function setParentStatus(pid, nextStatus) {
+  const p = state.parents[pid];
+  if (nextStatus === "ACTIVE" && p && Number(p.expiresAt || 0) <= Date.now()) {
+    const days = Math.max(1, Number($("dt-days")?.value || state.config.defaultTrialDays || 30));
+    await approveAndExtend(pid, days);
+    return;
+  }
   await rtdb(`parentMeta/${pid}`, {
     method: "PATCH",
     body: { status: nextStatus, lastAdminAction: `Status -> ${nextStatus}`, lastAdminActionAt: Date.now() },
