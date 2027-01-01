@@ -102,7 +102,7 @@ function genFamilyCode() {
   const arr = new Uint8Array(6);
   crypto.getRandomValues(arr);
   const s = Array.from(arr, (b) => chars[b % chars.length]).join("");
-  return `FG-${s.slice(0, 4)}-${s.slice(4, 6)}`;
+  return `FG${s}`;
 }
 
 // ---------- Live Sri Lanka Clock ----------
