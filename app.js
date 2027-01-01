@@ -105,6 +105,13 @@ function genFamilyCode() {
   return `FG${s}`;
 }
 
+function normalizePhone(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("94") && digits.length === 11) return "0" + digits.slice(2);
+  if (digits.length === 9 && digits.startsWith("7")) return "0" + digits;
+  return digits;
+}
+
 // ---------- Live Sri Lanka Clock ----------
 function startClock() {
   const tick = () => {
@@ -325,10 +332,18 @@ function renderParentsList() {
     return;
   }
 
+  const phoneCounts = {};
+  Object.values(state.parents).forEach((x) => {
+    const np = normalizePhone(x.phone);
+    if (np.length >= 8) phoneCounts[np] = (phoneCounts[np] || 0) + 1;
+  });
+
   container.innerHTML = list
     .map((p) => {
       const st = effectiveStatus(p);
       const sel = p.id === state.selectedParentId ? "selected" : "";
+      const np = normalizePhone(p.phone);
+      const isDup = np.length >= 8 && phoneCounts[np] > 1;
       const exp =
         p.expiresAt && Number(p.expiresAt) > 0
           ? `${Math.max(0, Math.ceil((Number(p.expiresAt) - Date.now()) / 86400000))}d left`
@@ -339,8 +354,8 @@ function renderParentsList() {
             <strong>${esc(p.displayName || "Parent")}</strong>
             <span class="status-chip ${esc(st)}">${esc(st)}</span>
           </div>
-          <div class="parent-row-sub">📞 ${esc(p.phone || "-")} • 🔑 ${esc(p.familyCode || "-")}</div>
-          <div class="parent-row-sub">Limit: ${Number(p.maxChildren || 0) === 0 ? "∞" : Number(p.maxChildren)} children • ${esc(exp)}</div>
+          <div class="parent-row-sub">🔑 <strong>${esc(p.familyCode || "-")}</strong> • 📞 ${esc(p.phone || "-")} ${isDup ? `<span class="warn-pill">DUP</span>` : ""}</div>
+          <div class="parent-row-sub">${p.email ? `✉️ ${esc(p.email)} • ` : ""}Limit: ${Number(p.maxChildren || 0) === 0 ? "∞" : Number(p.maxChildren)} • ${esc(exp)}</div>
         </div>
       `;
     })
@@ -388,8 +403,8 @@ function renderParentDetail(pid, loading = false, chatObj = null) {
     <div class="detail-grid">
       <div class="pane-head">
         <div>
-          <h3 style="margin:0;">${esc(p.displayName || "Parent")} <span class="status-chip ${esc(st)}">${esc(st)}</span></h3>
-          <div class="tiny-note">UID: <code>${esc(pid)}</code> <button class="link-btn" id="copy-uid-btn">Copy</button></div>
+          <h3 style="margin:0;">${esc(p.displayName || "Parent")} <span class="status-chip ${esc(st)}">${esc(st)}</span> ${maxChildren > 0 && children.length >= maxChildren ? `<span class="warn-pill">LIMIT REACHED</span>` : ""}</h3>
+          <div class="tiny-note">Family Code: <strong>${esc(p.familyCode || "-")}</strong> • ${p.email ? `✉️ ${esc(p.email)} • ` : ""}<button class="link-btn" id="copy-uid-btn">Copy ID</button></div>
         </div>
         <div class="btn-row">
           ${cleanPhone ? `<a class="btn3d cyan sm" href="tel:${esc(cleanPhone)}">📞 Call</a>` : ""}
@@ -402,6 +417,7 @@ function renderParentDetail(pid, loading = false, chatObj = null) {
         <div class="meta-grid">
           <div class="meta-item"><span>Family Code</span><strong>${esc(p.familyCode || "-")}</strong> <button class="link-btn" id="copy-fc-btn">Copy</button></div>
           <div class="meta-item"><span>Phone</span><strong>${esc(p.phone || "-")}</strong></div>
+          <div class="meta-item"><span>Email</span><strong>${esc(p.email || "Anonymous (Unlinked)")}</strong></div>
           <div class="meta-item"><span>Expires At</span><strong>${esc(formatDate(p.expiresAt))}</strong></div>
           <div class="meta-item"><span>Referral / Ref By</span><strong>${esc(p.referralCode || "-")} / ${esc(p.referredBy || "-")}</strong></div>
           <div class="meta-item"><span>Children Paired / Limit</span><strong>${children.length} / ${maxChildren === 0 ? "Unlimited" : maxChildren}</strong></div>
@@ -489,6 +505,7 @@ function renderParentDetail(pid, loading = false, chatObj = null) {
                         <button class="btn3d primary sm" data-ch-sync="${esc(c.id)}">↻ Sync</button>
                         <button class="btn3d amber sm" data-ch-toggle="${esc(c.id)}" data-ch-st="${esc(c.status || "ACTIVE")}">${c.status === "PAUSED" ? "Resume" : "Pause"}</button>
                         <button class="btn3d slate sm" data-ch-clearq="${esc(c.id)}">Clear Queue</button>
+                        <button class="btn3d primary sm" data-ch-transfer="${esc(c.id)}" data-ch-uid="${esc(c.authUid || "")}" data-ch-alias="${esc(c.alias || c.id)}">⇄ Transfer</button>
                         <button class="btn3d danger sm" data-ch-del="${esc(c.id)}" data-ch-uid="${esc(c.authUid || "")}" data-ch-alias="${esc(c.alias || c.id)}">Delete</button>
                       </div>
                     </div>
@@ -598,6 +615,9 @@ function renderParentDetail(pid, loading = false, chatObj = null) {
       await rtdb(`syncQueue/${b.dataset.chClearq}`, { method: "DELETE" });
       toast("Cleared child cloud syncQueue!");
     })
+  );
+  pane.querySelectorAll("[data-ch-transfer]").forEach((b) =>
+    b.addEventListener("click", () => transferChild(pid, b.dataset.chTransfer, b.dataset.chUid, b.dataset.chAlias))
   );
   pane.querySelectorAll("[data-ch-del]").forEach((b) =>
     b.addEventListener("click", () => deleteChildCascade(pid, b.dataset.chDel, b.dataset.chUid, b.dataset.chAlias))
@@ -710,6 +730,50 @@ async function viewChildLive(childId) {
   out.innerHTML = `📍 <strong>${esc(live.lat.toFixed(5))}, ${esc(live.lng.toFixed(5))}</strong> • ${live.moving ? `${Number(live.speedKmh || 0).toFixed(1)} km/h` : "Stopped"} • ${esc(timeAgo(live.ts))} — <a href="${mapsUrl}" target="_blank" rel="noopener" style="color:#7dd3fc;">Open Map ↗</a>`;
 }
 
+async function transferChild(fromPid, childId, authUid, alias) {
+  const choices = Object.entries(state.parents)
+    .filter(([id]) => id !== fromPid)
+    .map(([id, p]) => `${p.familyCode || id} — ${p.displayName || "Parent"} (${p.phone || "-"})`);
+  if (choices.length === 0) {
+    toast("No other parent accounts available to transfer to.");
+    return;
+  }
+  const input = prompt(
+    `Transfer "${alias}" to which Parent?\nEnter target Family Code (e.g. FGNWA4T3 or FG-NWA4-T3):\n\nAvailable:\n${choices.slice(0, 12).join("\n")}`
+  );
+  if (!input) return;
+  const clean = input.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const targetEntry = Object.entries(state.parents).find(([id, p]) => {
+    const fc = String(p.familyCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return id !== fromPid && (fc === clean || id.toUpperCase() === input.trim().toUpperCase());
+  });
+  if (!targetEntry) {
+    toast("Target parent Family Code not found.");
+    return;
+  }
+  const [toPid, toParent] = targetEntry;
+  if (!confirm(`Move "${alias}" to "${toParent.displayName}" (${toParent.familyCode})?`)) return;
+
+  await Promise.allSettled([
+    rtdb(`childMeta/${childId}`, {
+      method: "PATCH",
+      body: { parentId: toPid, familyCode: toParent.familyCode || "" },
+    }),
+    authUid
+      ? rtdb(`linkedChildren/${authUid}`, {
+          method: "PATCH",
+          body: { parentId: toPid, childId },
+        })
+      : Promise.resolve(),
+    rtdb(`commands/${childId}`, {
+      method: "PUT",
+      body: { type: "REFRESH_CONFIG", reqId: `tr_${Date.now()}`, requestedAt: Date.now(), status: "PENDING" },
+    }),
+  ]);
+  toast(`Transferred "${alias}" to ${toParent.displayName}! Note: Child phone keeps syncing after app restart/refresh.`);
+  selectParent(fromPid);
+}
+
 async function deleteChildCascade(pid, childId, authUid, alias) {
   if (!confirm(`Permanently DELETE child "${alias}" (${childId}) and all its cloud data?`)) return;
   await Promise.allSettled([
@@ -745,8 +809,20 @@ async function deleteParentCascade(pid) {
     ]);
   }
 
+  const normPhone = normalizePhone(p.phone);
+  let removePhoneIdx = Promise.resolve();
+  if (normPhone.length >= 8) {
+    try {
+      const idx = await rtdb(`phoneIndex/${normPhone}`);
+      if (idx && idx.parentId === pid) {
+        removePhoneIdx = rtdb(`phoneIndex/${normPhone}`, { method: "DELETE" });
+      }
+    } catch (_) {}
+  }
+
   await Promise.allSettled([
     p.familyCode ? rtdb(`pairCodes/${p.familyCode}`, { method: "DELETE" }) : Promise.resolve(),
+    removePhoneIdx,
     rtdb(`parentMeta/${pid}`, { method: "DELETE" }),
     rtdb(`parentLive/${pid}`, { method: "DELETE" }),
     rtdb(`alerts/${pid}`, { method: "DELETE" }),
@@ -767,6 +843,7 @@ async function handleAddParent(e) {
   e.preventDefault();
   const name = $("ap-name").value.trim();
   const phone = $("ap-phone").value.trim();
+  const normPhone = normalizePhone(phone);
   const status = $("ap-status").value;
   const days = Math.max(0, Number($("ap-days").value || 0));
   const maxChildren = Math.max(0, Number($("ap-max-children").value || 0));
@@ -790,7 +867,7 @@ async function handleAddParent(e) {
       lastAdminActionAt: now,
       features: {
         liveGps: true, trips7d: true, safeZones: true,
-        calls: true, sms: true, whatsapp: true, contacts: true, nightWatch: true,
+        calls: true, sms: true, whatsapp: true, contacts: true, nightWatch: true, appUsage: true,
       },
     },
   });
@@ -798,6 +875,12 @@ async function handleAddParent(e) {
     method: "PUT",
     body: { parentId: pid, parentTag: name, active: true, createdAt: now },
   });
+  if (normPhone.length >= 8) {
+    await rtdb(`phoneIndex/${normPhone}`, {
+      method: "PUT",
+      body: { parentId: pid, createdAt: now },
+    }).catch(() => {});
+  }
 
   $("add-parent-modal").classList.add("hidden");
   e.target.reset();

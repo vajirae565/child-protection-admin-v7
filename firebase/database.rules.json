@@ -20,6 +20,13 @@
           ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && newData.child('parentId').val() === auth.uid) || (data.exists() && data.child('parentId').val() === auth.uid))"
         }
       },
+      "phoneIndex": {
+        ".read": "auth != null && root.child('fg_v7/admins/' + auth.uid).val() === true",
+        "$phone": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('fg_v7/admins/' + auth.uid).val() === true || (!data.exists() && newData.child('parentId').val() === auth.uid) || (data.exists() && data.child('parentId').val() === auth.uid))"
+        }
+      },
       "parentMeta": {
         ".read": "auth != null && root.child('fg_v7/admins/' + auth.uid).val() === true",
         "$parentId": {
