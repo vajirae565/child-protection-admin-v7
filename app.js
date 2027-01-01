@@ -13,6 +13,7 @@ const FEATURES = [
   { key: "whatsapp", label: "WhatsApp" },
   { key: "contacts", label: "Contacts" },
   { key: "nightWatch", label: "Night Watch" },
+  { key: "appUsage", label: "App Usage" },
 ];
 
 const state = {
