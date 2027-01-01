@@ -181,10 +181,17 @@ async function handleLogin(e) {
   const errBox = $("login-error");
   errBox.classList.add("hidden");
 
-  const dbUrl = $("cfg-db-url").value.trim().replace(/\/+$/, "");
+  const dbUrl = ($("cfg-db-url").value.trim() || DEFAULT_DB_URL).replace(/\/+$/, "");
   const apiKey = $("cfg-api-key").value.trim();
   const email = $("login-email").value.trim();
   const password = $("login-password").value;
+
+  if (!apiKey) {
+    $("conn-settings").open = true;
+    errBox.textContent = "Please enter your Firebase Web API Key once under Connection Settings.";
+    errBox.classList.remove("hidden");
+    return;
+  }
 
   const btn = $("login-btn");
   btn.disabled = true;
@@ -968,6 +975,9 @@ function init() {
   startClock();
   $("cfg-db-url").value = state.dbUrl;
   $("cfg-api-key").value = state.apiKey;
+  if (!state.apiKey) {
+    $("conn-settings").open = true;
+  }
 
   $("login-form").addEventListener("submit", handleLogin);
   $("forgot-pw-btn").addEventListener("click", handleForgotPassword);
